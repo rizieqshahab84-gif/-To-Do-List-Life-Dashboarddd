@@ -1,0 +1,614 @@
+/* ==========================================================================
+   CSS Custom Properties (Design Tokens)
+   ========================================================================== */
+
+:root {
+  /* --- Colours --- */
+  --color-bg:           #ffffff;
+  --color-surface:      #ffffff;
+  --color-surface-alt:  #f0f0f0;
+  --color-border:       #d0d0d0;
+
+  /* Text colours — all pairs meet WCAG 2.1 AA (≥4.5:1 on their backgrounds) */
+  --color-text:         #1a1a1a;   /* primary text on --color-surface  → ~16:1  */
+  --color-text-muted:   #595959;   /* completed/muted text             → ~6.6:1 */
+  --color-text-inverse: #ffffff;   /* text on dark surfaces            */
+  --color-text-placeholder: #6b6b6b; /* placeholder on surface/surface-alt → 5.3:1/4.7:1 (was #757575 ~3.5–4.0:1 – failed) */
+
+  /* Interactive / accent */
+  --color-accent:       #1e58d8;   /* buttons, links – passes 4.5:1 on surface-alt too (was #2563eb ~4.3:1 – failed) */
+  --color-accent-hover: #1d4ed8;
+  --color-accent-text:  #ffffff;   /* text on accent bg → 6.0:1       */
+  --color-danger:       #c81f1f;   /* delete / error actions – passes 4.5:1 on error-bg too (was #dc2626 ~4.3:1 – failed) */
+  --color-danger-hover: #b91c1c;
+
+  /* Status */
+  --color-success:      #15803d;   /* success text on surface → 5.0:1 (was #16a34a ~3.3:1 – failed) */
+  --color-error-bg:     #fef2f2;
+  --color-error-border: #fca5a5;
+
+  /* --- Spacing scale (8-point grid) --- */
+  --space-1:  0.25rem;  /*  4px */
+  --space-2:  0.5rem;   /*  8px */
+  --space-3:  0.75rem;  /* 12px */
+  --space-4:  1rem;     /* 16px */
+  --space-5:  1.25rem;  /* 20px */
+  --space-6:  1.5rem;   /* 24px */
+  --space-8:  2rem;     /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+
+  /* --- Typography --- */
+  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --font-size-sm:   0.875rem; /* 12.25px at 14px base */
+  --font-size-base: 1rem;     /* 14px (set on body via px below) */
+  --font-size-md:   1.125rem; /* ~16px */
+  --font-size-lg:   1.286rem; /* ~18px — minimum heading size (req 12.3) */
+  --font-size-xl:   1.5rem;   /* ~21px */
+  --font-size-2xl:  2rem;     /* ~28px */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold:   700;
+
+  --line-height-tight:  1.25;
+  --line-height-base:   1.5;
+  --line-height-loose:  1.75;
+
+  /* --- Radii --- */
+  --radius-sm:  0.25rem;
+  --radius-md:  0.5rem;
+  --radius-lg:  0.75rem;
+  --radius-full: 9999px;
+
+  /* --- Shadows --- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.16);
+
+  /* --- Transitions --- */
+  --transition-fast:   150ms ease;
+  --transition-base:   200ms ease;
+  --transition-slow:   300ms ease;
+
+  /* --- Z-index scale --- */
+  --z-toast: 9999;
+}
+
+
+/* ==========================================================================
+   Base Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Anchors font size at 14px so 1rem = 14px throughout (req 12.3) */
+  font-size: 14px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);   /* 14px — requirement 12.3 */
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background: linear-gradient(
+  135deg,
+  #667eea 0%,
+  #764ba2 100%
+);
+min-height: 100vh;
+padding: 30px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings — minimum 18px as required (req 12.3) */
+h1, h2, h3, h4, h5, h6 {
+  font-size: var(--font-size-lg);     /* 18px — requirement 12.3 */
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+h1 { font-size: var(--font-size-2xl); }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }  /* floor: 18px */
+
+ul, ol {
+  list-style: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+
+/* ==========================================================================
+   Layout — Dashboard Grid (mobile-first)
+   ========================================================================== */
+
+.dashboard {
+  display: grid;
+   max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-areas:
+    "greeting greeting"
+    "timer tasks"
+    "links .";
+
+  gap: 20px;
+}
+
+#greeting-widget { grid-area: greeting; }
+#focus-timer { grid-area: timer; }
+#task-manager { grid-area: tasks; }
+#quick-links { grid-area: links; }
+
+/* Greeting Widget always spans full width at every breakpoint */
+#greeting-widget {
+  grid-column: 1 / -1;
+}
+
+#greeting-widget {
+  grid-area: greeting;
+}
+
+#timer-widget {
+  grid-area: timer;
+}
+
+#tasks-widget {
+  grid-area: tasks;
+}
+
+#links-widget {
+  grid-area: links;
+}
+
+#greeting-widget {
+  grid-area: greeting;
+  text-align: center;
+  padding: 30px;
+}
+
+#greeting-widget .time {
+  display: block;
+  font-size: 4rem;
+  font-weight: 500;
+  color: #667eea;
+  line-height: 1;
+}
+
+#greeting-widget .date {
+  margin-top: 8px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+#greeting-widget .greeting {
+  margin-top: 12px;
+  font-size: 2rem;
+  font-weight: bold;
+  columns: #333;
+}
+
+
+
+/* Two-column grid: 768px – 1279px (req 12.1) */
+@media (min-width: 768px) {
+  .dashboard {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+}
+
+/* Multi-column grid: 1280px+ (req 12.1) */
+@media (min-width: 1280px) {
+  .dashboard {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+    padding: var(--space-8);
+  }
+}
+
+
+/* ==========================================================================
+   Widget card base style
+   ========================================================================== */
+
+.widget {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+/* ==========================================================================
+   Focus Timer
+   ========================================================================== */
+
+   .timer-widget {
+  text-align: center;
+}
+
+#focus-timer h2 {
+  margin-bottom: 15px;
+}
+
+.timer-display-row {
+  display: block;
+  font-size: 10rem;
+  color: #667eea;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+#timer-display {
+  font-size: 5rem;
+  font-weight: 700;
+  color: #cb45e3;
+
+  padding: 20px 40px;
+
+  border: 3px solid #af50e3;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    135deg,
+    #f8f9ff,
+    #eef1ff
+  );
+
+  box-shadow:
+    0 8px 20px rgba(102, 126, 234, 0.15),
+    inset 0 1px 3px rgba(255,255,255,0.8);
+
+  min-width: 260px;
+}
+
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.timer-controls button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+
+
+
+/* ==========================================================================
+   Tap-target sizing — touch-friendly controls on narrow viewports (req 12.4)
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  button,
+  input[type="checkbox"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+
+/* ==========================================================================
+   Error toast
+   ========================================================================== */
+
+#error-toast {
+  position: fixed;
+  bottom: var(--space-6);
+  right: var(--space-6);
+  z-index: var(--z-toast);
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  max-width: 320px;
+  display: none; /* shown via JS */
+  transition: opacity var(--transition-base);
+}
+
+#error-toast.is-visible {
+  display: block;
+}
+
+
+/* ==========================================================================
+   Task Manager
+   ========================================================================== */
+
+
+/* Completed task label — line-through + muted colour (req 5.1, 5.2) */
+.task-label--done {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+
+#task-manager {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+#task-manager h2 {
+  margin-bottom: var(--space-2);
+}
+
+.task-input-row {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+#task-input {
+  flex: 1;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+#task-input:focus {
+  border-color: var(--color-accent);
+}
+
+#task-add-btn {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-fast);
+}
+
+#task-add-btn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+#task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+
+#task-add-btn {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-fast);
+}
+
+
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: var(--space-3);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background-color: var(--color-surface-alt);
+}
+
+.task-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.task-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+
+.edit-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background-color: var(--color-accent);
+  color: white;
+}
+
+.delete-btn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background-color: var(--color-danger);
+  color: white;
+}
+
+
+
+
+/* ==========================================================================
+   Quick Links
+   ========================================================================== */
+
+/* Input row: label field, URL field, and Add button on one line */
+.link-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.link-input-row input {
+  flex: 1 1 120px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  min-width: 0;
+}
+
+.link-input-row input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+
+.link-input-row input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+#link-add-btn {
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-medium);
+  transition: background-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+#link-add-btn:hover {
+  background-color: var(--color-accent-hover);
+}
+
+#link-add-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Inline validation messages */
+.validation-error {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  min-height: 1.2em; /* reserve space so layout doesn't jump */
+  margin-bottom: var(--space-1);
+}
+
+/* Link list container */
+#link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Individual link item: button + delete side by side */
+.link-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--color-surface-alt);
+}
+
+/* The main clickable label button */
+.link-btn {
+  padding: var(--space-2) var(--space-3);
+  background: none;
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+  border-right: 1px solid var(--color-border);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-btn:hover {
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.link-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* The delete (✕) button */
+.link-delete-btn {
+  padding: var(--space-2) var(--space-2);
+  background: none;
+  color: var(--color-danger);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.link-delete-btn:hover {
+  background-color: var(--color-danger);
+  color: var(--color-text-inverse);
+}
+
+.link-delete-btn:focus-visible {
+  outline: 2px solid var(--color-danger);
+  outline-offset: -2px;
+}
+
+
+/* ==========================================================================
+   Reduced-motion overrides (req 12.2 / task 12.3)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
